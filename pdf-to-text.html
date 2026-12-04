@@ -1,50 +1,84 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDF to Text – Free, Private, No Upload</title>
+<title>PDF to Text – Free, No Upload</title>
 <meta name="description" content="Extract the text from a PDF in your browser. Free, no sign-up, and the file never leaves your device.">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><a href="./">Private File Tools</a></header>
+<header class="top"><a class="brand" href="./">Private File Tools</a>
+<nav aria-label="Tools"><a href="remove-duplicates-csv.html">CSV duplicates</a><a href="pdf-to-text.html" aria-current="page">PDF to text</a></nav></header>
+<main>
 <h1>PDF to text</h1>
-<p class="lead">Choose a PDF to copy or download its text. It's processed on your device, so private documents stay private.</p>
-<div class="card">
-  <p><input type="file" id="file" accept=".pdf,application/pdf"></p>
-  <p id="out" aria-live="polite"></p>
-  <div id="res" hidden>
-    <textarea id="text" readonly aria-label="Extracted text"></textarea>
-    <p><button id="copy">Copy</button> <button id="dl">Download .txt</button></p>
-  </div>
+<p class="lead">Get the text out of a contract, invoice or report so you can copy, search or edit it. Private documents stay on your device.</p>
+
+<div class="folder" data-tab="Your PDF">
+  <label class="drop" id="zone">
+    <strong>Drop a PDF here</strong>
+    <span class="btn">Choose a PDF</span>
+    <small>Any size your device can open. Scanned pages have no text layer, so they come out empty.</small>
+    <input type="file" accept=".pdf,application/pdf">
+  </label>
 </div>
-<div class="card pro"><strong>Hundreds of PDFs?</strong> Our <a href="https://apify.com/yigg_yogg/pdf-storage-text">bulk PDF to Text tool</a> extracts every PDF in a storage folder at once, for $2 per 1,000 PDFs.</div>
-<h2>Notes</h2>
-<p>This reads the PDF's text layer. Scanned pages are images with no text layer, so they come out empty; those need OCR. Password-protected PDFs aren't supported.</p>
-<footer><a href="./">More tools</a></footer>
+<div class="under"><span class="safe">Read on this device. Nothing is uploaded.</span>
+  <button class="linkbtn" id="sample" type="button">Try it with a sample PDF</button></div>
+
+<section class="sheet" id="res" hidden aria-live="polite">
+  <h2 id="fname"></h2>
+  <p class="status" id="status"></p>
+  <progress id="bar" hidden></progress>
+  <div id="ok" hidden>
+    <textarea id="text" readonly aria-label="Text from the PDF"></textarea>
+    <div class="actions"><button class="btn" id="copy" type="button">Copy text</button>
+      <button class="btn quiet" id="dl" type="button">Download .txt</button>
+      <button class="btn quiet" id="again" type="button">Choose another PDF</button></div>
+  </div>
+</section>
+
+<p class="pro"><strong>Hundreds of PDFs?</strong> The <a href="https://apify.com/yigg_yogg/pdf-storage-text">bulk PDF to Text tool</a> extracts every PDF in a storage folder in one run, for $2 per 1,000 PDFs.</p>
+
+<h2>Questions</h2>
+<details><summary>Is my PDF uploaded anywhere?</summary><p>No. Your browser reads the PDF and extracts the text. You can check: open your browser's developer tools, go to the Network tab, and run the tool. No request carries your file.</p></details>
+<details><summary>Why is my text empty?</summary><p>The PDF is probably a scan: each page is a picture of text, not text. That needs OCR, which this tool doesn't do.</p></details>
+<details><summary>Does it keep tables and columns?</summary><p>Text comes out in reading order with line breaks. Table layout isn't kept.</p></details>
+<details><summary>Password-protected PDFs?</summary><p>Not supported. Remove the password first, then try again.</p></details>
+</main>
+<footer><a href="./">All tools</a>. Free, no accounts, no tracking.</footer>
+<script src="site.js"></script>
 <script type="module">
 import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
-const $ = id => document.getElementById(id);
-let name;
-$("file").onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
+let name, busy = false;
+const status = (html, err) => { $("status").innerHTML = html; $("status").className = err ? "status err" : "status"; };
+
+async function load(f) {
+  if (busy) return; busy = true;
   name = f.name.replace(/\.pdf$/i, "");
-  $("res").hidden = true; $("out").textContent = "Reading…";
+  $("fname").textContent = f.name;
+  $("res").hidden = false; $("ok").hidden = true; $("bar").hidden = false; $("bar").removeAttribute("value");
+  status("Opening…");
   try {
     const doc = await pdfjs.getDocument({data: await f.arrayBuffer()}).promise, parts = [];
+    $("bar").max = doc.numPages;
     for (let i = 1; i <= doc.numPages; i++) {
       const c = await (await doc.getPage(i)).getTextContent();
       parts.push(c.items.map(t => t.str + (t.hasEOL ? "\n" : "")).join(""));
-      $("out").textContent = `Reading page ${i} of ${doc.numPages}…`;
+      $("bar").value = i; status(`Reading page ${n(i)} of ${n(doc.numPages)}…`);
     }
-    const text = parts.join("\n\n");
-    $("text").value = text; $("res").hidden = false;
-    $("out").textContent = text.trim() ? `${doc.numPages} pages, ${text.length.toLocaleString()} characters.`
-      : "No text found. This is probably a scanned PDF, which needs OCR.";
-  } catch (err) { $("out").textContent = "Couldn't read this PDF: " + err.message; }
+    const text = parts.join("\n\n"), pages = doc.numPages === 1 ? "1 page" : n(doc.numPages) + " pages";
+    if (!text.trim()) { status(`No text found in ${pages}. This is probably a scanned PDF, which needs OCR.`, true); return; }
+    $("text").value = text; $("ok").hidden = false;
+    status(`<b>${n(text.length)}</b> characters from ${pages}.`);
+  } catch (e) {
+    status(e.name === "PasswordException" ? "This PDF is password-protected. Remove the password and try again."
+      : "This file couldn't be read as a PDF. Check that it opens in a PDF viewer.", true);
+  } finally { busy = false; $("bar").hidden = true; }
+}
+
+dropZone($("zone"), load);
+$("sample").onclick = async () => load(new File([await (await fetch("sample.pdf")).blob()], "sample-invoice.pdf"));
+$("copy").onclick = async () => {
+  await navigator.clipboard.writeText($("text").value);
+  $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy text", 1500);
 };
-$("copy").onclick = () => navigator.clipboard.writeText($("text").value);
-$("dl").onclick = () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([$("text").value], {type: "text/plain"}));
-  a.download = name + ".txt"; a.click();
-};
+$("dl").onclick = () => download(new Blob([$("text").value], {type: "text/plain"}), name + ".txt");
+$("again").onclick = () => $("zone").querySelector("input").click();
 </script>
 </body></html>

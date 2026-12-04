@@ -1,11 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Private File Tools – Free, No Upload</title>
-<meta name="description" content="Free file tools that run in your browser. Your files are never uploaded.">
+<meta name="description" content="Free tools for CSV and PDF files that run in your browser. Your files are never uploaded.">
 <link rel="stylesheet" href="style.css"></head><body>
-<h1>Private File Tools</h1>
-<p class="lead">Free tools that run entirely in your browser. Your files are never uploaded.</p>
-<div class="card"><a href="remove-duplicates-csv.html"><strong>Remove duplicate rows from a CSV</strong></a><br>Dedupe by email or any columns, then download.</div>
-<div class="card"><a href="pdf-to-text.html"><strong>PDF to text</strong></a><br>Copy or download the text of any PDF.</div>
-<footer>No accounts, no tracking. Files are processed on your device.</footer>
+<header class="top"><span class="brand">Private File Tools</span></header>
+<main>
+<h1>File tools that never upload your files</h1>
+<p class="lead">Each tool runs in your browser tab. Your file is read on your device and never sent to a server, so it's safe for customer lists, contracts and anything else private.</p>
+<ul class="tools">
+  <li><a href="remove-duplicates-csv.html" data-tab="CSV"><strong>Remove duplicate rows</strong><span>Dedupe a contact list by email or any columns, then download the clean file.</span></a></li>
+  <li><a href="pdf-to-text.html" data-tab="PDF"><strong>PDF to text</strong><span>Copy or download all the text in a PDF.</span></a></li>
+</ul>
+<h2>Check it yourself</h2>
+<ol class="verify">
+  <li>Open a tool and press F12 (or right-click and choose Inspect).</li>
+  <li>Go to the Network tab.</li>
+  <li>Run the tool on a file. No request carries your file.</li>
+</ol>
+</main>
+<footer>Free, no accounts, no tracking.</footer>
 </body></html>

@@ -1,14 +1,92 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/700.css");
+:root{
+  --ink:#1e2633; --muted:#556072; --desk:#eceef2; --paper:#fff; --line:#d4d9e1;
+  --manila:#f5dc8e; --manila-edge:#d9b85a; --manila-deep:#ecc96a;
+  --act:#1d4ed8; --act-dark:#1739a8; --safe:#1f7a4d;
+}
 *{box-sizing:border-box}
-body{font:16px/1.55 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px 16px;color:#1d1d1f;background:#fafafa}
-a{color:#0a58ca}
-header a{text-decoration:none;font-weight:700;color:inherit}
-h1{font-size:1.8rem;margin:.6em 0 .2em}
-.lead{color:#555;margin-top:0}
-.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:18px;margin:18px 0}
-button{font:inherit;padding:8px 16px;border-radius:8px;border:0;background:#0a58ca;color:#fff;cursor:pointer}
-button:disabled{background:#999;cursor:default}
-textarea{width:100%;min-height:260px;font:13px/1.4 ui-monospace,monospace}
-.note{font-size:.9rem;color:#555}
-.pro{background:#eef4ff;border-color:#c7d8fb}
-label{display:inline-block;margin:2px 12px 2px 0}
-footer{margin-top:40px;font-size:.85rem;color:#777}
+html{background:var(--desk)}
+body{margin:0 auto;max-width:46rem;padding:0 1.25rem 4rem;color:var(--ink);
+  font:1.0625rem/1.6 "Atkinson Hyperlegible Next",system-ui,sans-serif}
+a{color:var(--act);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px;border-radius:4px}
+
+.top{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:baseline;justify-content:space-between;padding:1.25rem 0 0}
+.brand{font-weight:700;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:1.25rem;font-size:.95rem}
+.top nav a{color:var(--muted);text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{color:var(--ink);text-decoration:underline}
+
+h1{font-size:clamp(1.9rem,5vw,2.5rem);line-height:1.12;letter-spacing:-.015em;margin:2.5rem 0 .5rem}
+h2{font-size:1.25rem;line-height:1.3;margin:2.75rem 0 .5rem}
+.lead{color:var(--muted);margin:0 0 2rem;max-width:36rem}
+.safe{color:var(--safe);font-weight:700}
+
+/* The folder: the one bold element. */
+.folder{position:relative;margin-top:2.6rem}
+.folder::before{content:attr(data-tab);position:absolute;top:-2.1rem;left:0;height:2.2rem;padding:.35rem 1.1rem 0;
+  background:var(--manila-deep);border:2px solid var(--manila-edge);border-bottom:0;border-radius:10px 10px 0 0;
+  font-weight:700;font-size:.9rem}
+.drop{display:block;background:var(--manila);border:2px solid var(--manila-edge);border-radius:0 12px 12px 12px;
+  padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:background .15s}
+.drop:hover,.drop.over{background:var(--manila-deep)}
+.drop.over{outline:3px dashed var(--ink);outline-offset:-12px}
+.drop:focus-within{outline:3px solid var(--act);outline-offset:3px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop strong{display:block;font-size:1.3rem}
+.drop .btn{margin:1rem 0 .75rem}
+.drop small{display:block;color:#5c4a12}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin:.75rem .25rem 0;font-size:.95rem;color:var(--muted)}
+.linkbtn{font:inherit;background:none;border:0;padding:0;color:var(--act);text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
+
+.btn{display:inline-block;font:inherit;font-weight:700;padding:.6rem 1.25rem;border-radius:8px;border:2px solid var(--act);
+  background:var(--act);color:#fff;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--act-dark);border-color:var(--act-dark)}
+.btn.quiet{background:var(--paper);color:var(--act)}
+.btn.quiet:hover{background:#eef2ff}
+
+/* Result: a sheet of paper that comes out of the folder. */
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:1.5rem;margin:1.25rem 0 0;
+  box-shadow:0 1px 0 var(--line),0 12px 24px -16px rgba(30,38,51,.35)}
+.sheet[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:out .25s ease-out}}
+@keyframes out{from{transform:translateY(-10px);opacity:0}}
+.sheet h2{margin-top:0}
+.status{font-size:1.15rem;margin:0 0 1rem}
+.status b{font-size:1.6rem}
+.err{color:#a3271f;font-weight:700}
+fieldset{border:0;padding:0;margin:0 0 1.25rem}
+legend{font-weight:700;margin-bottom:.5rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips label{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;cursor:pointer;font-size:.95rem}
+.chips label:has(input:checked){background:#eef2ff;border-color:var(--act)}
+.check{display:flex;gap:.5rem;align-items:center;margin-bottom:1.25rem}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+progress{width:100%;height:.6rem;accent-color:var(--act)}
+textarea{width:100%;min-height:18rem;margin:0 0 1rem;padding:.75rem;border:1px solid var(--line);border-radius:4px;
+  font:.9rem/1.5 ui-monospace,Menlo,monospace;color:var(--ink);resize:vertical}
+.table{overflow-x:auto;margin-top:1.25rem}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{text-align:left;padding:.35rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:700}
+caption{text-align:left;font-weight:700;margin-bottom:.4rem}
+
+.pro{border-left:4px solid var(--manila-edge);padding:.25rem 0 .25rem 1rem;margin:2.5rem 0}
+details{border-bottom:1px solid var(--line);padding:.75rem 0}
+summary{font-weight:700;cursor:pointer}
+details p{margin:.5rem 0 0;color:var(--muted)}
+
+/* Home */
+.tools{list-style:none;padding:0;margin:2.6rem 0 0;display:grid;gap:2.75rem}
+.tools a{display:block;position:relative;text-decoration:none;color:var(--ink);background:var(--manila);
+  border:2px solid var(--manila-edge);border-radius:0 12px 12px 12px;padding:1.25rem 1.5rem}
+.tools a:hover{background:var(--manila-deep)}
+.tools a::before{content:attr(data-tab);position:absolute;top:-2.1rem;left:-2px;height:2.2rem;padding:.35rem 1.1rem 0;
+  background:var(--manila-deep);border:2px solid var(--manila-edge);border-bottom:0;border-radius:10px 10px 0 0;font-weight:700;font-size:.9rem}
+.tools strong{font-size:1.25rem}
+.tools span{display:block;color:#5c4a12}
+ol.verify{padding-left:1.25rem}
+footer{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+footer a{color:var(--muted)}
+@media (max-width:30rem){.drop{padding:2rem 1rem}.sheet{padding:1.1rem}}

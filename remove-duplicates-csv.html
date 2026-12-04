@@ -1,53 +1,93 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Remove Duplicate Rows from CSV – Free, Private, In Your Browser</title>
-<meta name="description" content="Remove duplicate rows from a CSV file by any columns, such as email. Free, no upload: the file never leaves your device.">
+<title>Remove Duplicate Rows from CSV – Free, No Upload</title>
+<meta name="description" content="Remove duplicate rows from a CSV file by email or any columns. Free, no sign-up, and the file never leaves your device.">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><a href="./">Private File Tools</a></header>
+<header class="top"><a class="brand" href="./">Private File Tools</a>
+<nav aria-label="Tools"><a href="remove-duplicates-csv.html" aria-current="page">CSV duplicates</a><a href="pdf-to-text.html">PDF to text</a></nav></header>
+<main>
 <h1>Remove duplicate rows from a CSV</h1>
-<p class="lead">Pick the columns that define a duplicate (for example, email), then download the clean file. Your file stays on your device.</p>
-<div class="card">
-  <p><input type="file" id="file" accept=".csv,text/csv"></p>
-  <div id="opts" hidden>
-    <p><strong>Duplicate when these columns match</strong> (none ticked = whole row):</p>
-    <div id="cols"></div>
-    <p><label><input type="checkbox" id="loose" checked> Ignore case and extra spaces</label></p>
-    <button id="go">Remove duplicates and download</button>
-  </div>
-  <p id="out" aria-live="polite"></p>
+<p class="lead">Drop in a contact list or export, choose which columns make two rows the same, and download the clean file.</p>
+
+<div class="folder" data-tab="Your CSV">
+  <label class="drop" id="zone">
+    <strong>Drop a CSV file here</strong>
+    <span class="btn">Choose a file</span>
+    <small>.csv or .tsv with a header row. Large files work; the limit is your device's memory.</small>
+    <input type="file" accept=".csv,.tsv,.txt,text/csv">
+  </label>
 </div>
-<div class="card pro"><strong>Many files, or every day?</strong> Our <a href="https://apify.com/yigg_yogg/lead-list-deduplicator">Lead List Deduplicator</a> merges several datasets and removes duplicates automatically, for $0.20 per 1,000 rows.</div>
-<h2>How it works</h2>
-<p>The file is read by your browser with JavaScript. Nothing is uploaded to a server. Rows whose chosen columns are all empty are kept, so blank emails don't get merged together. The first copy of each duplicate is kept, in the original order.</p>
-<footer><a href="./">More tools</a></footer>
+<div class="under"><span class="safe">Read on this device. Nothing is uploaded.</span>
+  <button class="linkbtn" id="sample" type="button">Try it with a sample file</button></div>
+
+<section class="sheet" id="res" hidden aria-live="polite">
+  <h2 id="fname"></h2>
+  <p class="err" id="err" hidden></p>
+  <div id="ok">
+    <fieldset><legend>Rows are duplicates when these columns match</legend><div class="chips" id="cols"></div></fieldset>
+    <label class="check"><input type="checkbox" id="loose" checked> Ignore capital letters and extra spaces</label>
+    <p class="status" id="status"></p>
+    <div class="actions"><button class="btn" id="dl" type="button">Download clean CSV</button>
+      <button class="btn quiet" id="again" type="button">Choose another file</button></div>
+    <div class="table" id="removed"></div>
+  </div>
+</section>
+
+<p class="pro"><strong>Cleaning lists every week, or merging many files?</strong> The <a href="https://apify.com/yigg_yogg/lead-list-deduplicator">Lead List Deduplicator</a> merges several datasets and removes duplicates automatically, for $0.20 per 1,000 rows.</p>
+
+<h2>Questions</h2>
+<details><summary>Is my file uploaded anywhere?</summary><p>No. Your browser reads the file and does all the work. You can check: open your browser's developer tools, go to the Network tab, and run the tool. No request carries your file.</p></details>
+<details><summary>Which copy of a duplicate is kept?</summary><p>The first one. Rows stay in their original order.</p></details>
+<details><summary>What about rows with an empty email?</summary><p>If every chosen column is empty, the row is kept. Blank emails are never treated as duplicates of each other.</p></details>
+<details><summary>No columns ticked?</summary><p>Then a duplicate is a row where every column matches.</p></details>
+</main>
+<footer><a href="./">All tools</a>. Free, no accounts, no tracking.</footer>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.3/papaparse.min.js"></script>
 <script src="dedupe.js"></script>
+<script src="site.js"></script>
 <script>
-let data, name;
-const $ = id => document.getElementById(id);
-$("file").onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
-  name = f.name.replace(/\.csv$/i, "");
+let data, name, kept;
+const SAMPLE = "email,first_name,company\nana@example.com,Ana,Northwind\nben@example.com,Ben,Contoso\nANA@example.com ,Ana,Northwind\ncara@example.com,Cara,Fabrikam\nben@example.com,Benjamin,Contoso\n,Dev,Tailspin\n,Eli,Tailspin\n";
+
+function load(f) {
+  name = f.name.replace(/\.(csv|tsv|txt)$/i, "");
+  $("fname").textContent = f.name;
   Papa.parse(f, {header: true, skipEmptyLines: true, complete: r => {
+    const bad = !r.meta.fields?.length || !r.data.length;
+    $("res").hidden = false; $("err").hidden = !bad; $("ok").hidden = bad;
+    if (bad) { $("err").textContent = "No rows found. The file needs a header row and at least one row of data."; return; }
     data = r;
-    $("cols").innerHTML = "";
-    for (const c of r.meta.fields) {
+    $("cols").replaceChildren(...r.meta.fields.map(c => {
       const l = document.createElement("label"), b = document.createElement("input");
       b.type = "checkbox"; b.value = c; b.checked = /e-?mail/i.test(c);
-      l.append(b, " " + c); $("cols").append(l);
-    }
-    $("opts").hidden = false;
-    $("out").textContent = r.data.length.toLocaleString() + " rows loaded.";
+      l.append(b, c || "(no name)"); return l;
+    }));
+    run();
+    $("res").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
   }});
-};
-$("go").onclick = () => {
+}
+
+function run() {
   let cols = [...$("cols").querySelectorAll("input:checked")].map(b => b.value);
   if (!cols.length) cols = data.meta.fields;
-  const rows = dedupeRows(data.data, cols, $("loose").checked);
-  const blob = new Blob([Papa.unparse({fields: data.meta.fields, data: rows})], {type: "text/csv"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = name + "-deduplicated.csv"; a.click();
-  $("out").textContent = `Kept ${rows.length.toLocaleString()} of ${data.data.length.toLocaleString()} rows (removed ${(data.data.length - rows.length).toLocaleString()} duplicates).`;
-};
+  kept = dedupeRows(data.data, cols, $("loose").checked);
+  const keep = new Set(kept), removed = data.data.filter(r => !keep.has(r)), total = data.data.length;
+  $("status").innerHTML = `Keeping <b>${n(kept.length)}</b> of ${n(total)} rows. ${removed.length ? n(removed.length) + " duplicate" + (removed.length > 1 ? "s" : "") + " removed." : "No duplicates found with these columns."}`;
+  const box = $("removed"); box.replaceChildren();
+  if (!removed.length) return;
+  const t = document.createElement("table"), show = removed.slice(0, 5);
+  t.createCaption().textContent = removed.length > 5 ? `First 5 of ${n(removed.length)} removed rows` : "Removed rows";
+  const head = t.createTHead().insertRow();
+  for (const c of data.meta.fields) head.appendChild(document.createElement("th")).textContent = c;
+  const body = t.createTBody();
+  for (const r of show) { const tr = body.insertRow(); for (const c of data.meta.fields) tr.insertCell().textContent = r[c] ?? ""; }
+  box.append(t);
+}
+
+dropZone($("zone"), load);
+$("sample").onclick = () => load(new File([SAMPLE], "sample-leads.csv", {type: "text/csv"}));
+$("cols").onchange = $("loose").onchange = run;
+$("dl").onclick = () => download(new Blob([Papa.unparse({fields: data.meta.fields, data: kept})], {type: "text/csv"}), name + "-deduplicated.csv");
+$("again").onclick = () => $("zone").querySelector("input").click();
 </script>
 </body></html>
