@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remove Duplicate Rows from CSV – Free, Private, In Your Browser</title>
+<meta name="description" content="Remove duplicate rows from a CSV file by any columns, such as email. Free, no upload: the file never leaves your device.">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><a href="./">Private File Tools</a></header>
+<h1>Remove duplicate rows from a CSV</h1>
+<p class="lead">Pick the columns that define a duplicate (for example, email), then download the clean file. Your file stays on your device.</p>
+<div class="card">
+  <p><input type="file" id="file" accept=".csv,text/csv"></p>
+  <div id="opts" hidden>
+    <p><strong>Duplicate when these columns match</strong> (none ticked = whole row):</p>
+    <div id="cols"></div>
+    <p><label><input type="checkbox" id="loose" checked> Ignore case and extra spaces</label></p>
+    <button id="go">Remove duplicates and download</button>
+  </div>
+  <p id="out" aria-live="polite"></p>
+</div>
+<div class="card pro"><strong>Many files, or every day?</strong> Our <a href="https://apify.com/yigg_yogg/lead-list-deduplicator">Lead List Deduplicator</a> merges several datasets and removes duplicates automatically, for $0.20 per 1,000 rows.</div>
+<h2>How it works</h2>
+<p>The file is read by your browser with JavaScript. Nothing is uploaded to a server. Rows whose chosen columns are all empty are kept, so blank emails don't get merged together. The first copy of each duplicate is kept, in the original order.</p>
+<footer><a href="./">More tools</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.3/papaparse.min.js"></script>
+<script src="dedupe.js"></script>
+<script>
+let data, name;
+const $ = id => document.getElementById(id);
+$("file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  name = f.name.replace(/\.csv$/i, "");
+  Papa.parse(f, {header: true, skipEmptyLines: true, complete: r => {
+    data = r;
+    $("cols").innerHTML = "";
+    for (const c of r.meta.fields) {
+      const l = document.createElement("label"), b = document.createElement("input");
+      b.type = "checkbox"; b.value = c; b.checked = /e-?mail/i.test(c);
+      l.append(b, " " + c); $("cols").append(l);
+    }
+    $("opts").hidden = false;
+    $("out").textContent = r.data.length.toLocaleString() + " rows loaded.";
+  }});
+};
+$("go").onclick = () => {
+  let cols = [...$("cols").querySelectorAll("input:checked")].map(b => b.value);
+  if (!cols.length) cols = data.meta.fields;
+  const rows = dedupeRows(data.data, cols, $("loose").checked);
+  const blob = new Blob([Papa.unparse({fields: data.meta.fields, data: rows})], {type: "text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name + "-deduplicated.csv"; a.click();
+  $("out").textContent = `Kept ${rows.length.toLocaleString()} of ${data.data.length.toLocaleString()} rows (removed ${(data.data.length - rows.length).toLocaleString()} duplicates).`;
+};
+</script>
+</body></html>

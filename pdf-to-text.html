@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF to Text – Free, Private, No Upload</title>
+<meta name="description" content="Extract the text from a PDF in your browser. Free, no sign-up, and the file never leaves your device.">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><a href="./">Private File Tools</a></header>
+<h1>PDF to text</h1>
+<p class="lead">Choose a PDF to copy or download its text. It's processed on your device, so private documents stay private.</p>
+<div class="card">
+  <p><input type="file" id="file" accept=".pdf,application/pdf"></p>
+  <p id="out" aria-live="polite"></p>
+  <div id="res" hidden>
+    <textarea id="text" readonly aria-label="Extracted text"></textarea>
+    <p><button id="copy">Copy</button> <button id="dl">Download .txt</button></p>
+  </div>
+</div>
+<div class="card pro"><strong>Hundreds of PDFs?</strong> Our <a href="https://apify.com/yigg_yogg/pdf-storage-text">bulk PDF to Text tool</a> extracts every PDF in a storage folder at once, for $2 per 1,000 PDFs.</div>
+<h2>Notes</h2>
+<p>This reads the PDF's text layer. Scanned pages are images with no text layer, so they come out empty; those need OCR. Password-protected PDFs aren't supported.</p>
+<footer><a href="./">More tools</a></footer>
+<script type="module">
+import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
+const $ = id => document.getElementById(id);
+let name;
+$("file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  name = f.name.replace(/\.pdf$/i, "");
+  $("res").hidden = true; $("out").textContent = "Reading…";
+  try {
+    const doc = await pdfjs.getDocument({data: await f.arrayBuffer()}).promise, parts = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const c = await (await doc.getPage(i)).getTextContent();
+      parts.push(c.items.map(t => t.str + (t.hasEOL ? "\n" : "")).join(""));
+      $("out").textContent = `Reading page ${i} of ${doc.numPages}…`;
+    }
+    const text = parts.join("\n\n");
+    $("text").value = text; $("res").hidden = false;
+    $("out").textContent = text.trim() ? `${doc.numPages} pages, ${text.length.toLocaleString()} characters.`
+      : "No text found. This is probably a scanned PDF, which needs OCR.";
+  } catch (err) { $("out").textContent = "Couldn't read this PDF: " + err.message; }
+};
+$("copy").onclick = () => navigator.clipboard.writeText($("text").value);
+$("dl").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("text").value], {type: "text/plain"}));
+  a.download = name + ".txt"; a.click();
+};
+</script>
+</body></html>
