@@ -10,4 +10,6 @@ function dedupeRows(rows, cols, loose) {
   }
   return out;
 }
-if (typeof module !== "undefined") module.exports = dedupeRows;
+// Excel mis-reads UTF-8 CSV without a BOM, garbling accents; add one only when needed.
+function csvText(text) { return /[^\x00-\x7f]/.test(text) ? "\ufeff" + text : text; }
+if (typeof module !== "undefined") { module.exports = dedupeRows; module.exports.csvText = csvText; }
