@@ -5,3 +5,9 @@ assert.equal(d(rows, ["e"], false).length, 5);  // exact
 assert.equal(d(rows, ["e","n"], true).length, 5);
 assert.equal(d.csvText("a,b"), "a,b"); assert.equal(d.csvText("café"), "\ufeffcafé");
 console.log("ok");
+const pageText = require("./pdftext.js");
+const it = (str, x, y, width, extra) => Object.assign({str, transform: [1,0,0,1,x,y], width, height: 10}, extra);
+assert.equal(pageText([it("Invoice", 10, 700, 40), it("#12", 55, 700, 15), it("Total", 10, 680, 25), it("$5", 80, 680, 10)]), "Invoice #12\nTotal $5");
+assert.equal(pageText([it("Hel", 10, 700, 15), it("lo", 25, 700, 10)]), "Hello");  // no gap: no space
+assert.equal(pageText([it("a", 10, 700, 5, {hasEOL: true}), it("b", 10, 690, 5)]), "a\nb");
+console.log("ok pdftext");

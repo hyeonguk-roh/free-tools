@@ -42,6 +42,7 @@
 </main>
 <footer><a href="./">All tools</a>. Free, no accounts, no tracking.</footer>
 <script src="site.js"></script>
+<script src="pdftext.js"></script>
 <script type="module">
 import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
@@ -59,7 +60,7 @@ async function load(f) {
     $("bar").max = doc.numPages;
     for (let i = 1; i <= doc.numPages; i++) {
       const c = await (await doc.getPage(i)).getTextContent();
-      parts.push(c.items.map(t => t.str + (t.hasEOL ? "\n" : "")).join(""));
+      parts.push(pageText(c.items));
       $("bar").value = i; status(`Reading page ${n(i)} of ${n(doc.numPages)}…`);
     }
     const text = parts.join("\n\n"), pages = doc.numPages === 1 ? "1 page" : n(doc.numPages) + " pages";
@@ -75,7 +76,8 @@ async function load(f) {
 dropZone($("zone"), load);
 $("sample").onclick = async () => load(new File([await (await fetch("sample.pdf")).blob()], "sample-invoice.pdf"));
 $("copy").onclick = async () => {
-  await navigator.clipboard.writeText($("text").value);
+  try { await navigator.clipboard.writeText($("text").value); }
+  catch { $("text").select(); document.execCommand("copy"); }
   $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy text", 1500);
 };
 $("dl").onclick = () => download(new Blob([$("text").value], {type: "text/plain"}), name + ".txt");
