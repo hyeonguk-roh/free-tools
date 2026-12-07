@@ -3,7 +3,7 @@
 function dedupeRows(rows, cols, loose) {
   const seen = new Set(), out = [];
   for (const r of rows) {
-    const vals = cols.map(c => { const v = String(r[c] ?? ""); return loose ? v.trim().toLowerCase() : v; });
+    const vals = cols.map(c => { const v = String(r[c] ?? ""); return loose ? v.normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase() : v; });
     if (vals.every(v => v === "")) { out.push(r); continue; }
     const k = JSON.stringify(vals);
     if (!seen.has(k)) { seen.add(k); out.push(r); }
