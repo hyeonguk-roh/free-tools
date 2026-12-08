@@ -5,6 +5,8 @@ assert.equal(d(rows, ["e"], false).length, 5);  // exact
 assert.equal(d(rows, ["e","n"], true).length, 5);
 assert.equal(d.csvText("a,b"), "a,b"); assert.equal(d.csvText("café"), "\ufeffcafé");
 assert.equal(d([{n:"Jo  Smith"},{n:"jo smith"},{n:"Ren\u00e9"},{n:"Rene\u0301"}], ["n"], true).length, 2); // inner spaces and accents compare equal
+assert.equal(d.decodeText(Buffer.from("café,x", "utf8")), "café,x");
+assert.equal(d.decodeText(Buffer.from([0x63, 0x61, 0x66, 0xe9])), "café");  // Windows-1252 bytes
 console.log("ok");
 const pageText = require("./pdftext.js");
 const it = (str, x, y, width, extra) => Object.assign({str, transform: [1,0,0,1,x,y], width, height: 10}, extra);

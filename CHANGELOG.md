@@ -1,4 +1,5 @@
 # Changelog
+- 2026-12-08 CSV dedupe: files that are not valid UTF-8 (typically Windows-1252 from older Excel) are now decoded as Windows-1252 instead of showing garbled accents (decodeText in dedupe.js, tested). Reason: accented names from Excel exports showed as junk and failed to match.
 - 2026-12-07 CSV dedupe: the 'ignore capitals and extra spaces' option now also collapses repeated inner spaces and unifies accented characters typed in composed or decomposed form (tested). Reason: 'Jo  Smith' and 'Jo Smith' were kept as different people.
 - 2026-12-06 CSV dedupe: download keeps the input delimiter (tab/semicolon) and extension, and adds a UTF-8 BOM when the data has non-ASCII so Excel shows accents correctly. Reason: cleaned files were silently converted and garbled in Excel.
 - 2026-12-06 PDF to text: lines now split on baseline changes and gaps between words get a space (pdftext.js, tested), instead of relying only on pdf.js end-of-line flags; copy button falls back to execCommand when the clipboard API is blocked. Reason: text from invoices/tables ran together.

@@ -52,7 +52,7 @@ const SAMPLE = "email,first_name,company\nana@example.com,Ana,Northwind\nben@exa
 function load(f) {
   name = f.name.replace(/\.(csv|tsv|txt)$/i, "");
   $("fname").textContent = f.name;
-  Papa.parse(f, {header: true, skipEmptyLines: true, complete: r => {
+  f.arrayBuffer().then(buf => Papa.parse(decodeText(buf), {header: true, skipEmptyLines: true, complete: r => {
     const bad = !r.meta.fields?.length || !r.data.length;
     $("res").hidden = false; $("err").hidden = !bad; $("ok").hidden = bad;
     if (bad) { $("err").textContent = "No rows found. The file needs a header row and at least one row of data."; return; }
@@ -64,7 +64,7 @@ function load(f) {
     }));
     run();
     $("res").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
-  }});
+  }}));
 }
 
 function run() {

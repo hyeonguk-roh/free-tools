@@ -12,4 +12,9 @@ function dedupeRows(rows, cols, loose) {
 }
 // Excel mis-reads UTF-8 CSV without a BOM, garbling accents; add one only when needed.
 function csvText(text) { return /[^\x00-\x7f]/.test(text) ? "\ufeff" + text : text; }
-if (typeof module !== "undefined") { module.exports = dedupeRows; module.exports.csvText = csvText; }
+// Files saved by older Excel versions are often Windows-1252, not UTF-8; reading those as UTF-8 turns accents into garbage.
+function decodeText(buf) {
+  try { return new TextDecoder("utf-8", {fatal: true}).decode(buf); }
+  catch { return new TextDecoder("windows-1252").decode(buf); }
+}
+if (typeof module !== "undefined") { module.exports = dedupeRows; module.exports.csvText = csvText; module.exports.decodeText = decodeText; }
