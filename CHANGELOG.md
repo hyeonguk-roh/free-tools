@@ -1,4 +1,5 @@
 # Changelog
+- 2026-12-09 CSV dedupe: a leading Excel "sep=;" line is now read as the delimiter instead of becoming the header (stripSep in dedupe.js, tested). Reason: such files showed one bogus column and found no duplicates.
 - 2026-12-08 CSV dedupe: files that are not valid UTF-8 (typically Windows-1252 from older Excel) are now decoded as Windows-1252 instead of showing garbled accents (decodeText in dedupe.js, tested). Reason: accented names from Excel exports showed as junk and failed to match.
 - 2026-12-07 CSV dedupe: the 'ignore capitals and extra spaces' option now also collapses repeated inner spaces and unifies accented characters typed in composed or decomposed form (tested). Reason: 'Jo  Smith' and 'Jo Smith' were kept as different people.
 - 2026-12-06 CSV dedupe: download keeps the input delimiter (tab/semicolon) and extension, and adds a UTF-8 BOM when the data has non-ASCII so Excel shows accents correctly. Reason: cleaned files were silently converted and garbled in Excel.

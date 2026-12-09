@@ -7,6 +7,8 @@ assert.equal(d.csvText("a,b"), "a,b"); assert.equal(d.csvText("café"), "\ufeffc
 assert.equal(d([{n:"Jo  Smith"},{n:"jo smith"},{n:"Ren\u00e9"},{n:"Rene\u0301"}], ["n"], true).length, 2); // inner spaces and accents compare equal
 assert.equal(d.decodeText(Buffer.from("café,x", "utf8")), "café,x");
 assert.equal(d.decodeText(Buffer.from([0x63, 0x61, 0x66, 0xe9])), "café");  // Windows-1252 bytes
+assert.deepEqual(d.stripSep("sep=;\r\na;b\n1;2"), {text: "a;b\n1;2", delimiter: ";"});
+assert.deepEqual(d.stripSep("a,b\n1,2"), {text: "a,b\n1,2", delimiter: ""});
 console.log("ok");
 const pageText = require("./pdftext.js");
 const it = (str, x, y, width, extra) => Object.assign({str, transform: [1,0,0,1,x,y], width, height: 10}, extra);

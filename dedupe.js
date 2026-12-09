@@ -17,4 +17,6 @@ function decodeText(buf) {
   try { return new TextDecoder("utf-8", {fatal: true}).decode(buf); }
   catch { return new TextDecoder("windows-1252").decode(buf); }
 }
-if (typeof module !== "undefined") { module.exports = dedupeRows; module.exports.csvText = csvText; module.exports.decodeText = decodeText; }
+// Excel can write a first line like "sep=;" telling it the delimiter; it is not data and would become the header.
+function stripSep(text) { const m = /^sep=(.)\r?\n/i.exec(text); return m ? {text: text.slice(m[0].length), delimiter: m[1]} : {text, delimiter: ""}; }
+if (typeof module !== "undefined") { module.exports = dedupeRows; module.exports.csvText = csvText; module.exports.decodeText = decodeText; module.exports.stripSep = stripSep; }
