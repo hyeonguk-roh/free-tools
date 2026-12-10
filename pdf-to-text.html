@@ -38,7 +38,7 @@
 <details><summary>Is my PDF uploaded anywhere?</summary><p>No. Your browser reads the PDF and extracts the text. You can check: open your browser's developer tools, go to the Network tab, and run the tool. No request carries your file.</p></details>
 <details><summary>Why is my text empty?</summary><p>The PDF is probably a scan: each page is a picture of text, not text. That needs OCR, which this tool doesn't do.</p></details>
 <details><summary>Does it keep tables and columns?</summary><p>Text comes out in reading order with line breaks. Table layout isn't kept.</p></details>
-<details><summary>Password-protected PDFs?</summary><p>Not supported. Remove the password first, then try again.</p></details>
+<details><summary>Password-protected PDFs?</summary><p>Yes, if you know the password. You'll be asked for it, and it never leaves your browser.</p></details>
 </main>
 <footer><a href="./">All tools</a>. Free, no accounts, no tracking.</footer>
 <script src="site.js"></script>
@@ -56,7 +56,12 @@ async function load(f) {
   $("res").hidden = false; $("ok").hidden = true; $("bar").hidden = false; $("bar").removeAttribute("value");
   status("Opening…");
   try {
-    const doc = await pdfjs.getDocument({data: await f.arrayBuffer()}).promise, parts = [];
+    const task = pdfjs.getDocument({data: await f.arrayBuffer()});
+    task.onPassword = (give, reason) => {
+      const pw = prompt(reason === pdfjs.PasswordResponses.INCORRECT_PASSWORD ? "Wrong password. Try again:" : "This PDF is password-protected. Enter its password (it stays in your browser):");
+      if (pw === null) task.destroy(); else give(pw);
+    };
+    const doc = await task.promise, parts = [];
     $("bar").max = doc.numPages;
     for (let i = 1; i <= doc.numPages; i++) {
       const c = await (await doc.getPage(i)).getTextContent();
@@ -68,7 +73,7 @@ async function load(f) {
     $("text").value = text; $("ok").hidden = false;
     status(`<b>${n(text.length)}</b> characters from ${pages}.`);
   } catch (e) {
-    status(e.name === "PasswordException" ? "This PDF is password-protected. Remove the password and try again."
+    status(e.name === "PasswordException" || /destroyed/i.test(e.message || "") ? "This PDF is password-protected and no password was entered."
       : "This file couldn't be read as a PDF. Check that it opens in a PDF viewer.", true);
   } finally { busy = false; $("bar").hidden = true; }
 }
