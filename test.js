@@ -10,6 +10,7 @@ assert.equal(d.decodeText(Buffer.from([0x63, 0x61, 0x66, 0xe9])), "café");  // 
 assert.deepEqual(d.stripSep("sep=;\r\na;b\n1;2"), {text: "a;b\n1;2", delimiter: ";"});
 assert.deepEqual(d.stripSep("a,b\n1,2"), {text: "a,b\n1,2", delimiter: ""});
 console.log("ok");
+{const rows=[{e:"a",n:1},{e:"b",n:2},{e:"A",n:3},{e:"",n:4}];assert.deepEqual(d(rows,["e"],true,true).map(r=>r.n),[2,3,4]);assert.deepEqual(d(rows,["e"],true,false).map(r=>r.n),[1,2,4]);}
 const pageText = require("./pdftext.js");
 const it = (str, x, y, width, extra) => Object.assign({str, transform: [1,0,0,1,x,y], width, height: 10}, extra);
 assert.equal(pageText([it("Invoice", 10, 700, 40), it("#12", 55, 700, 15), it("Total", 10, 680, 25), it("$5", 80, 680, 10)]), "Invoice #12\nTotal $5");

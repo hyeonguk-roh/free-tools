@@ -26,6 +26,7 @@
   <div id="ok">
     <fieldset><legend>Rows are duplicates when these columns match</legend><div class="chips" id="cols"></div></fieldset>
     <label class="check"><input type="checkbox" id="loose" checked> Ignore capital letters and extra spaces (also treats é typed two ways as the same)</label>
+    <label class="check"><input type="checkbox" id="last"> Keep the last copy of each duplicate instead of the first</label>
     <p class="status" id="status"></p>
     <div class="actions"><button class="btn" id="dl" type="button">Download clean CSV</button>
       <button class="btn quiet" id="again" type="button">Choose another file</button></div>
@@ -37,7 +38,7 @@
 
 <h2>Questions</h2>
 <details><summary>Is my file uploaded anywhere?</summary><p>No. Your browser reads the file and does all the work. You can check: open your browser's developer tools, go to the Network tab, and run the tool. No request carries your file.</p></details>
-<details><summary>Which copy of a duplicate is kept?</summary><p>The first one. Rows stay in their original order.</p></details>
+<details><summary>Which copy of a duplicate is kept?</summary><p>The first one by default; tick "Keep the last copy" to keep the most recent instead. Rows stay in their original order.</p></details>
 <details><summary>What about rows with an empty email?</summary><p>If every chosen column is empty, the row is kept. Blank emails are never treated as duplicates of each other.</p></details>
 <details><summary>No columns ticked?</summary><p>Then a duplicate is a row where every column matches.</p></details>
 </main>
@@ -70,7 +71,7 @@ function load(f) {
 function run() {
   let cols = [...$("cols").querySelectorAll("input:checked")].map(b => b.value);
   if (!cols.length) cols = data.meta.fields;
-  kept = dedupeRows(data.data, cols, $("loose").checked);
+  kept = dedupeRows(data.data, cols, $("loose").checked, $("last").checked);
   const keep = new Set(kept), removed = data.data.filter(r => !keep.has(r)), total = data.data.length;
   $("status").innerHTML = `Keeping <b>${n(kept.length)}</b> of ${n(total)} rows. ${removed.length ? n(removed.length) + " duplicate" + (removed.length > 1 ? "s" : "") + " removed." : "No duplicates found with these columns."}`;
   const box = $("removed"); box.replaceChildren();
@@ -86,7 +87,7 @@ function run() {
 
 dropZone($("zone"), load);
 $("sample").onclick = () => load(new File([SAMPLE], "sample-leads.csv", {type: "text/csv"}));
-$("cols").onchange = $("loose").onchange = run;
+$("cols").onchange = $("loose").onchange = $("last").onchange = run;
 $("dl").onclick = () => {
   const delim = data.meta.delimiter === "\t" ? "\t" : data.meta.delimiter === ";" ? ";" : ",";
   const text = Papa.unparse({fields: data.meta.fields, data: kept}, {delimiter: delim});
