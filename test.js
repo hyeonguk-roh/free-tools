@@ -17,3 +17,6 @@ assert.equal(pageText([it("Invoice", 10, 700, 40), it("#12", 55, 700, 15), it("T
 assert.equal(pageText([it("Hel", 10, 700, 15), it("lo", 25, 700, 10)]), "Hello");  // no gap: no space
 assert.equal(pageText([it("a", 10, 700, 5, {hasEOL: true}), it("b", 10, 690, 5)]), "a\nb");
 console.log("ok pdftext");
+assert.equal(pageText.joinPages(["a\n","b"], false), "a\n\n\nb");
+assert.equal(pageText.joinPages(["a\n","b"], true), "--- Page 1 ---\na\n\n--- Page 2 ---\nb");
+console.log("ok joinPages");

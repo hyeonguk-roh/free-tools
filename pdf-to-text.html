@@ -25,6 +25,7 @@
   <p class="status" id="status"></p>
   <progress id="bar" hidden></progress>
   <div id="ok" hidden>
+    <label class="check"><input type="checkbox" id="marks"> Mark where each page starts (--- Page 2 ---)</label>
     <textarea id="text" readonly aria-label="Text from the PDF"></textarea>
     <div class="actions"><button class="btn" id="copy" type="button">Copy text</button>
       <button class="btn quiet" id="dl" type="button">Download .txt</button>
@@ -46,7 +47,7 @@
 <script type="module">
 import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
-let name, busy = false;
+let name, busy = false, parts = [];
 const status = (html, err) => { $("status").innerHTML = html; $("status").className = err ? "status err" : "status"; };
 
 async function load(f) {
@@ -61,14 +62,14 @@ async function load(f) {
       const pw = prompt(reason === pdfjs.PasswordResponses.INCORRECT_PASSWORD ? "Wrong password. Try again:" : "This PDF is password-protected. Enter its password (it stays in your browser):");
       if (pw === null) task.destroy(); else give(pw);
     };
-    const doc = await task.promise, parts = [];
+    const doc = await task.promise; parts = [];
     $("bar").max = doc.numPages;
     for (let i = 1; i <= doc.numPages; i++) {
       const c = await (await doc.getPage(i)).getTextContent();
       parts.push(pageText(c.items));
       $("bar").value = i; status(`Reading page ${n(i)} of ${n(doc.numPages)}…`);
     }
-    const text = parts.join("\n\n"), pages = doc.numPages === 1 ? "1 page" : n(doc.numPages) + " pages";
+    const text = pageText.joinPages(parts, $("marks").checked), pages = doc.numPages === 1 ? "1 page" : n(doc.numPages) + " pages";
     if (!text.trim()) { status(`No text found in ${pages}. This is probably a scanned PDF, which needs OCR.`, true); return; }
     $("text").value = text; $("ok").hidden = false;
     status(`<b>${n(text.length)}</b> characters from ${pages}.`);
@@ -85,6 +86,7 @@ $("copy").onclick = async () => {
   catch { $("text").select(); document.execCommand("copy"); }
   $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy text", 1500);
 };
+$("marks").onchange = () => { if (parts.length) $("text").value = pageText.joinPages(parts, $("marks").checked); };
 $("dl").onclick = () => download(new Blob([$("text").value], {type: "text/plain"}), name + ".txt");
 $("again").onclick = () => $("zone").querySelector("input").click();
 </script>

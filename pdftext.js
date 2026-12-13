@@ -16,4 +16,9 @@ function pageText(items) {
   }
   return out.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
 }
+// Joins page texts; with marks true each page is preceded by a "--- Page N ---" line.
+function joinPages(parts, marks) {
+  return marks ? parts.map((t, i) => `--- Page ${i + 1} ---\n${t.replace(/^\n+|\n+$/g, "")}`).join("\n\n") : parts.join("\n\n");
+}
+pageText.joinPages = joinPages;
 if (typeof module !== "undefined") module.exports = pageText;
