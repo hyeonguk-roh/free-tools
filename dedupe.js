@@ -21,4 +21,6 @@ function decodeText(buf) {
 }
 // Excel can write a first line like "sep=;" telling it the delimiter; it is not data and would become the header.
 function stripSep(text) { const m = /^sep=(.)\r?\n/i.exec(text); return m ? {text: text.slice(m[0].length), delimiter: m[1]} : {text, delimiter: ""}; }
-if (typeof module !== "undefined") { module.exports = dedupeRows; module.exports.csvText = csvText; module.exports.decodeText = decodeText; module.exports.stripSep = stripSep; }
+// Keep the delimiter the file came with (comma, semicolon, tab or pipe); anything else falls back to comma.
+function outDelimiter(d) { return d === "\t" || d === ";" || d === "|" ? d : ","; }
+if (typeof module !== "undefined") { module.exports = dedupeRows; module.exports.csvText = csvText; module.exports.decodeText = decodeText; module.exports.stripSep = stripSep; module.exports.outDelimiter = outDelimiter; }

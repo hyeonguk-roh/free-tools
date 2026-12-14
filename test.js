@@ -20,3 +20,5 @@ console.log("ok pdftext");
 assert.equal(pageText.joinPages(["a\n","b"], false), "a\n\n\nb");
 assert.equal(pageText.joinPages(["a\n","b"], true), "--- Page 1 ---\na\n\n--- Page 2 ---\nb");
 console.log("ok joinPages");
+{ const d = require("./dedupe.js");
+  assert.equal(d.outDelimiter("|"), "|"); assert.equal(d.outDelimiter("\t"), "\t"); assert.equal(d.outDelimiter(";"), ";"); assert.equal(d.outDelimiter(""), ","); console.log("ok outDelimiter"); }

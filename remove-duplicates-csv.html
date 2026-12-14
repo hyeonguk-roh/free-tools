@@ -89,7 +89,7 @@ dropZone($("zone"), load);
 $("sample").onclick = () => load(new File([SAMPLE], "sample-leads.csv", {type: "text/csv"}));
 $("cols").onchange = $("loose").onchange = $("last").onchange = run;
 $("dl").onclick = () => {
-  const delim = data.meta.delimiter === "\t" ? "\t" : data.meta.delimiter === ";" ? ";" : ",";
+  const delim = outDelimiter(data.meta.delimiter);
   const text = Papa.unparse({fields: data.meta.fields, data: kept}, {delimiter: delim});
   download(new Blob([csvText(text)], {type: delim === "\t" ? "text/tab-separated-values" : "text/csv"}), name + "-deduplicated." + (delim === "\t" ? "tsv" : "csv"));
 };
