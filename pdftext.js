@@ -20,5 +20,16 @@ function pageText(items) {
 function joinPages(parts, marks) {
   return marks ? parts.map((t, i) => `--- Page ${i + 1} ---\n${t.replace(/^\n+|\n+$/g, "")}`).join("\n\n") : parts.join("\n\n");
 }
-pageText.joinPages = joinPages;
+// Optional reflow: joins lines of one paragraph into a single line and mends words split by a hyphen at a line end.
+// Blank lines, "--- Page N ---" markers and lines after a sentence end (. ! ? : ;) stay as they are.
+function reflow(text) {
+  const out = [];
+  for (const line of text.split("\n")) {
+    const t = line.trim(), prev = out.length ? out[out.length - 1] : "";
+    if (!t || /^--- Page \d+ ---$/.test(t) || !prev || /^--- Page \d+ ---$/.test(prev) || /[.!?:;]["')\]]?$/.test(prev)) { out.push(t ? line.replace(/\s+$/, "") : ""); continue; }
+    out[out.length - 1] = /[A-Za-z\u00C0-\u024F]-$/.test(prev) && /^[a-z\u00DF-\u00FF]/.test(t) ? prev.slice(0, -1) + t : prev + " " + t;
+  }
+  return out.join("\n");
+}
+pageText.joinPages = joinPages; pageText.reflow = reflow;
 if (typeof module !== "undefined") module.exports = pageText;

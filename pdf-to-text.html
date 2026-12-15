@@ -26,6 +26,7 @@
   <progress id="bar" hidden></progress>
   <div id="ok" hidden>
     <label class="check"><input type="checkbox" id="marks"> Mark where each page starts (--- Page 2 ---)</label>
+    <label class="check"><input type="checkbox" id="flow"> Join lines into paragraphs (fixes text copied from columns or narrow pages)</label>
     <textarea id="text" readonly aria-label="Text from the PDF"></textarea>
     <div class="actions"><button class="btn" id="copy" type="button">Copy text</button>
       <button class="btn quiet" id="dl" type="button">Download .txt</button>
@@ -38,7 +39,7 @@
 <h2>Questions</h2>
 <details><summary>Is my PDF uploaded anywhere?</summary><p>No. Your browser reads the PDF and extracts the text. You can check: open your browser's developer tools, go to the Network tab, and run the tool. No request carries your file.</p></details>
 <details><summary>Why is my text empty?</summary><p>The PDF is probably a scan: each page is a picture of text, not text. That needs OCR, which this tool doesn't do.</p></details>
-<details><summary>Does it keep tables and columns?</summary><p>Text comes out in reading order with line breaks. Table layout isn't kept.</p></details>
+<details><summary>Does it keep tables and columns?</summary><p>Text comes out in reading order with line breaks. Table layout isn't kept. If the lines are broken in odd places, tick "Join lines into paragraphs".</p></details>
 <details><summary>Password-protected PDFs?</summary><p>Yes, if you know the password. You'll be asked for it, and it never leaves your browser.</p></details>
 </main>
 <footer><a href="./">All tools</a>. Free, no accounts, no tracking.</footer>
@@ -48,6 +49,7 @@
 import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs";
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs";
 let name, busy = false, parts = [];
+const render = () => { const t = pageText.joinPages(parts, $("marks").checked); return $("flow").checked ? pageText.reflow(t) : t; };
 const status = (html, err) => { $("status").innerHTML = html; $("status").className = err ? "status err" : "status"; };
 
 async function load(f) {
@@ -69,7 +71,7 @@ async function load(f) {
       parts.push(pageText(c.items));
       $("bar").value = i; status(`Reading page ${n(i)} of ${n(doc.numPages)}…`);
     }
-    const text = pageText.joinPages(parts, $("marks").checked), pages = doc.numPages === 1 ? "1 page" : n(doc.numPages) + " pages";
+    const text = render(), pages = doc.numPages === 1 ? "1 page" : n(doc.numPages) + " pages";
     if (!text.trim()) { status(`No text found in ${pages}. This is probably a scanned PDF, which needs OCR.`, true); return; }
     $("text").value = text; $("ok").hidden = false;
     status(`<b>${n(text.length)}</b> characters from ${pages}.`);
@@ -86,7 +88,7 @@ $("copy").onclick = async () => {
   catch { $("text").select(); document.execCommand("copy"); }
   $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy text", 1500);
 };
-$("marks").onchange = () => { if (parts.length) $("text").value = pageText.joinPages(parts, $("marks").checked); };
+$("marks").onchange = $("flow").onchange = () => { if (parts.length) $("text").value = render(); };
 $("dl").onclick = () => download(new Blob([$("text").value], {type: "text/plain"}), name + ".txt");
 $("again").onclick = () => $("zone").querySelector("input").click();
 </script>

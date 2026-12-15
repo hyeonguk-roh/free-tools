@@ -22,3 +22,8 @@ assert.equal(pageText.joinPages(["a\n","b"], true), "--- Page 1 ---\na\n\n--- Pa
 console.log("ok joinPages");
 { const d = require("./dedupe.js");
   assert.equal(d.outDelimiter("|"), "|"); assert.equal(d.outDelimiter("\t"), "\t"); assert.equal(d.outDelimiter(";"), ";"); assert.equal(d.outDelimiter(""), ","); console.log("ok outDelimiter"); }
+assert.equal(pageText.reflow("The quick brown\nfox jumps over\nthe lazy dog.\nNew sentence here"), "The quick brown fox jumps over the lazy dog.\nNew sentence here");
+assert.equal(pageText.reflow("an inter-\nnational deal\n\nNext para"), "an international deal\n\nNext para", "hyphen mended, blank line kept");
+assert.equal(pageText.reflow("--- Page 1 ---\nsome words\nmore words\n\n--- Page 2 ---\nx"), "--- Page 1 ---\nsome words more words\n\n--- Page 2 ---\nx");
+assert.equal(pageText.reflow("well-\nKnown"), "well- Known", "hyphen before a capital stays");
+console.log("ok reflow");
